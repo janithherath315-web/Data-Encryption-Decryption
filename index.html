@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="si">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Data Encryption & Decryption App</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #121212;
+            color: #ffffff;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+
+        .container {
+            text-align: center;
+            background-color: #1e1e1e;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.5);
+            max-width: 500px;
+            width: 100%;
+        }
+
+        h1 {
+            color: #4CAF50;
+        }
+
+        .input-section, .decrypt-section {
+            margin-bottom: 20px;
+        }
+
+        textarea {
+            width: 100%;
+            height: 100px;
+            padding: 10px;
+            border-radius: 5px;
+            border: 1px solid #333;
+            background-color: #333;
+            color: #ffffff;
+            font-size: 16px;
+            resize: none;
+        }
+
+        .button-group {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        button {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            background-color: #4CAF50;
+            color: white;
+            font-size: 16px;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+        }
+
+        button:disabled {
+            background-color: #777;
+            cursor: not-allowed;
+        }
+
+        button:hover:not(:disabled) {
+            background-color: #45a049;
+        }
+
+        #clearButton, #pasteButton {
+            padding: 10px;
+            font-size: 20px;
+        }
+
+        #encryptedPreview, #decryptedPreview {
+            background-color: #333;
+            padding: 10px;
+            border-radius: 5px;
+            margin-top: 10px;
+            color: #ffffff;
+            word-wrap: break-word;
+        }
+
+        .decrypt-section {
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Data Encryption & Decryption App</h1>
+        <div class="input-section">
+            <textarea id="inputData" placeholder="Enter your data here..."></textarea>
+            <div class="button-group">
+                <button id="pasteButton" title="Paste">📑</button>
+                <button id="clearButton" title="Clear">🗑️</button>
+            </div>
+        </div>
+        <button id="encryptButton">Encrypt Data</button>
+        <div class="output-section">
+            <h2>Encrypted Data Preview</h2>
+            <div id="encryptedPreview"></div>
+            <div class="button-group">
+                <button id="copyButton" disabled>Copy Encrypted Data</button>
+            </div>
+        </div>
+        <div class="decrypt-section">
+            <h2>Decrypt Data</h2>
+            <textarea id="encryptedInput" placeholder="Paste encrypted data here..."></textarea>
+            <button id="decryptButton">Decrypt Data</button>
+            <div id="decryptedPreview"></div>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('encryptButton').addEventListener('click', function() {
+            const inputData = document.getElementById('inputData').value;
+            if (inputData) {
+                const encryptedData = btoa(inputData); // Simple Base64 encryption
+                document.getElementById('encryptedPreview').textContent = encryptedData;
+                document.getElementById('copyButton').disabled = false;
+            } else {
+                alert('Please enter some data to encrypt.');
+            }
+        });
+
+        document.getElementById('copyButton').addEventListener('click', function() {
+            const encryptedData = document.getElementById('encryptedPreview').textContent;
+            navigator.clipboard.writeText(encryptedData).then(() => {
+                alert('Encrypted data copied to clipboard!');
+            });
+        });
+
+        document.getElementById('clearButton').addEventListener('click', function() {
+            document.getElementById('inputData').value = '';
+            document.getElementById('encryptedPreview').textContent = '';
+            document.getElementById('copyButton').disabled = true;
+        });
+
+        document.getElementById('pasteButton').addEventListener('click', function() {
+            navigator.clipboard.readText().then(text => {
+                document.getElementById('inputData').value = text;
+            }).catch(err => {
+                console.error('Failed to read clipboard contents: ', err);
+            });
+        });
+
+        document.getElementById('decryptButton').addEventListener('click', function() {
+            const encryptedInput = document.getElementById('encryptedInput').value;
+            if (encryptedInput) {
+                try {
+                    const decryptedData = atob(encryptedInput); // Simple Base64 decryption
+                    document.getElementById('decryptedPreview').textContent = decryptedData;
+                } catch (e) {
+                    alert('Invalid encrypted data!');
+                }
+            } else {
+                alert('Please enter encrypted data to decrypt.');
+            }
+        });
+    </script>
+</body>
+</html>
